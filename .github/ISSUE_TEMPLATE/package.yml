@@ -1,0 +1,70 @@
+name: 新增 / 验证预装包
+description: 告诉我一个该删的包，或者确认某个「待验证」的包能删
+title: "[package] "
+labels: ["package-data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢补清单！填完我会把它加进 `assets/data.js`。
+        不确定的字段留空没关系，说明写清楚就够了。
+
+  - type: input
+    id: brand
+    attributes:
+      label: 机型系列
+      placeholder: 小米 / 红米、OPPO / 一加 / realme、荣耀…
+    validations:
+      required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: 具体机型与系统版本
+      placeholder: 红米 K70 · HyperOS 2.0.5
+    validations:
+      required: true
+
+  - type: input
+    id: pkg
+    attributes:
+      label: 包名
+      placeholder: com.miui.analytics
+    validations:
+      required: true
+
+  - type: input
+    id: name
+    attributes:
+      label: 它是什么（人话）
+      placeholder: 系统统计 / 某某商城
+    validations:
+      required: true
+
+  - type: textarea
+    id: effect
+    attributes:
+      label: 删掉之后会发生什么
+      description: 越具体越好，比如「负一屏变空白，其他正常」
+      placeholder: 删了一周，没发现任何功能受影响。
+    validations:
+      required: true
+
+  - type: dropdown
+    id: risk
+    attributes:
+      label: 你判断的风险等级
+      options:
+        - 安全（删了无感）
+        - 谨慎（会掉某个功能）
+        - 别动（系统核心）
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: verified
+    attributes:
+      label: 验证情况
+      options:
+        - label: 我在真机上删过，并且稳定用了几天
+        - label: 我确认这个包名在我的机型上存在

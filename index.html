@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-motion="on">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f3f1ec" />
+<title>净机 DebloatCN · 国产手机一键去预装</title>
+<meta name="description" content="小米 / 红米、OPPO / 一加 / realme、荣耀 预装包清单：勾选即生成 ADB 或 Shizuku 脚本，免 Root 去预装、关广告，随时可恢复。" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='30' fill='%23ff6b5a'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='white' font-family='sans-serif'><tspan>净</tspan></text></svg>" />
+<link rel="stylesheet" href="assets/style.css" />
+<script>
+/* 提前套用主题，避免刷新时闪一下白 */
+try {
+  var p = JSON.parse(localStorage.getItem("debloatcn.prefs.v1") || "{}");
+  var t = p.theme || "auto";
+  var dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  var r = document.documentElement;
+  r.dataset.theme = dark ? "dark" : "light";
+  if (p.motion === false) r.dataset.motion = "off";
+  if (p.h !== undefined) {
+    r.style.setProperty("--h", p.h);
+    r.style.setProperty("--s", p.s + "%");
+    r.style.setProperty("--l", p.l + "%");
+    r.style.setProperty("--rk", p.rk);
+  }
+} catch (e) {}
+</script>
+
+</head>
+<body>
+<div class="orbs" aria-hidden="true">
+  <span class="orb orb-1"></span>
+  <span class="orb orb-2"></span>
+  <span class="orb orb-3"></span>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="./" aria-label="净机 DebloatCN 首页">
+      <span class="logo-mark">净</span>
+      <span class="logo-text"><b>净机</b><i>DebloatCN</i></span>
+    </a>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnMode" type="button" title="切换深浅色" aria-label="切换深浅色"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="icon-btn" id="btnAppearance" type="button" title="外观设置" aria-label="外观设置"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h4M14 17h6"/><circle cx="16" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="app">
+  <section class="hero">
+    <p class="eyebrow">免 Root · 只删用户层 · 一条命令还原</p>
+    <h1>给国产手机<br /><em>减个肥</em></h1>
+    <p class="hero-sub">按机型勾选预装包，生成脚本，插上电脑跑一遍就好。不 Root、不改分区，删错了随时捡回来。</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="panel" id="panel">
+    <nav class="brands" id="brands" role="tablist" aria-label="机型系列"></nav>
+
+    <div class="toolbar">
+      <label class="search">
+        <span aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="搜名称或包名，比如 广告 / msa" autocomplete="off" />
+        <button class="search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden>✕</button>
+      </label>
+      <div class="chips" id="chips" role="group" aria-label="分类筛选"></div>
+    </div>
+
+    <div class="legend">
+      <span class="badge safe">安全</span><span class="legend-t">删了无感</span>
+      <span class="badge caution">谨慎</span><span class="legend-t">有功能会掉</span>
+      <span class="badge danger">别动</span><span class="legend-t">看着就好</span>
+    </div>
+
+    <div class="list-head">
+      <h2 id="listTitle">全部</h2>
+      <div class="list-tools">
+        <button class="mini" id="btnSafeOnly" type="button" aria-pressed="false">只看安全项</button>
+        <button class="mini" id="btnAll" type="button">全选安全项</button>
+      </div>
+    </div>
+
+    <ul class="list" id="list"></ul>
+    <div class="empty" id="empty" hidden>
+      <span>🫧</span>
+      <p>没找到，换个关键词试试</p>
+    </div>
+  </section>
+
+  <section class="guide">
+    <details class="card">
+      <summary><span class="step-no">1</span>电脑党：ADB 三步走</summary>
+      <ol class="steps">
+        <li>手机「设置 → 关于手机 → 版本号」连点 7 下，开开发者选项。</li>
+        <li>开发者选项里开「USB 调试」，插线，手机上点允许。</li>
+        <li>把下面生成的脚本存成 <code>.sh</code>，终端里 <code>bash 文件名.sh</code>。</li>
+      </ol>
+    </details>
+    <details class="card">
+      <summary><span class="step-no">2</span>手机党：Shizuku 免电脑</summary>
+      <ol class="steps">
+        <li>装 <b>Shizuku</b>，按它的引导用无线调试启动服务。</li>
+        <li>装任意终端 App（Termux / 黑洞 / Shizuku 自带的 rish）。</li>
+        <li>生成脚本时选「Shizuku」模式，命令去掉 <code>adb shell</code> 前缀，直接在终端里跑。</li>
+      </ol>
+    </details>
+    <details class="card">
+      <summary><span class="step-no">3</span>删错了怎么办</summary>
+      <p class="steps-p">打开生成面板的「恢复脚本」，原样跑一遍就回来了。<code>pm uninstall --user 0</code> 只删当前用户，不碰系统分区，所以能一键恢复——但<b>千万别</b>用 <code>pm uninstall</code> 不加 <code>--user 0</code>，那个是真的删。</p>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <p>清单由社区维护，机型与系统版本差异较大，删前请确认包名存在。</p>
+    <p class="foot-links"><a href="https://github.com/">GitHub</a><span>·</span><a href="CONTRIBUTING.md">贡献清单</a><span>·</span><span>MIT</span></p>
+  </footer>
+</main>
+
+<div class="dock" id="dock" aria-hidden="true">
+  <div class="dock-inner">
+    <div class="dock-info">
+      <b id="dockCount">0</b><span>项已选</span>
+      <button class="link" id="btnClear" type="button">清空</button>
+    </div>
+    <button class="btn primary" id="btnGen" type="button">生成脚本</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="sheet" id="sheetAppearance" role="dialog" aria-modal="true" aria-labelledby="apTitle" hidden>
+  <div class="sheet-head">
+    <h3 id="apTitle">外观</h3>
+    <button class="icon-btn" data-close type="button" aria-label="关闭">✕</button>
+  </div>
+  <div class="sheet-body">
+    <div class="field">
+      <label class="field-label">主题</label>
+      <div class="seg" id="segTheme" role="group" aria-label="主题模式">
+        <button data-v="light" type="button">浅色</button>
+        <button data-v="dark" type="button">深色</button>
+        <button data-v="auto" type="button">跟随系统</button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">强调色</label>
+      <div class="swatches" id="swatches"></div>
+      <label class="custom-color">
+        <input type="color" id="accentPick" value="#ff6b5a" />
+        <span>自己调一个</span>
+      </label>
+    </div>
+    <div class="field">
+      <label class="field-label">圆角 <output id="radiusOut">Q 弹</output></label>
+      <input type="range" id="radius" min="0.4" max="1.8" step="0.05" value="1" />
+    </div>
+    <div class="field inline">
+      <label class="field-label" for="motion">Q 弹动效</label>
+      <button class="switch" id="motion" role="switch" aria-checked="true" type="button"><i></i></button>
+    </div>
+    <button class="btn ghost block" id="btnResetStyle" type="button">恢复默认外观</button>
+  </div>
+</aside>
+
+<aside class="sheet" id="sheetScript" role="dialog" aria-modal="true" aria-labelledby="ssTitle" hidden>
+  <div class="sheet-head">
+    <h3 id="ssTitle">生成脚本</h3>
+    <button class="icon-btn" data-close type="button" aria-label="关闭">✕</button>
+  </div>
+  <div class="sheet-body">
+    <div class="seg" id="segMode" role="group" aria-label="执行方式">
+      <button data-v="adb" type="button">电脑 ADB</button>
+      <button data-v="shizuku" type="button">Shizuku</button>
+    </div>
+    <div class="seg" id="segAct" role="group" aria-label="卸载还是禁用">
+      <button data-v="uninstall" type="button">卸载（可恢复）</button>
+      <button data-v="disable" type="button">仅禁用</button>
+    </div>
+    <pre class="code" id="code" tabindex="0"></pre>
+    <p class="hint" id="scriptHint"></p>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="btnCopy" type="button">复制</button>
+      <button class="btn primary" id="btnDownload" type="button">下载 .sh</button>
+    </div>
+    <button class="btn tint block" id="btnRestore" type="button">看恢复脚本 ↩</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/data.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
