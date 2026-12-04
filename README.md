@@ -15,6 +15,10 @@
 
 ---
 
+## 在线版
+
+直接打开就能用，不用装任何东西：**<https://njnan865582375-svg.github.io/DebloatCN/>**
+
 ## 这是什么
 
 国外有 [Universal Android Debloater](https://github.com/0x192/universal-android-debloater)，国产 ROM 却一直没人做一份**说人话、标好风险、能一键还原**的清单。
